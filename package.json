@@ -6,8 +6,5 @@
   "license": "MIT",
   "scripts": {
     "start": "cmd/server/server --config own-server.json"
-  },
-  "engines": {
-    "go": ">=1.24"
   }
 }

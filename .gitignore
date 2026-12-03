@@ -1,10 +1,9 @@
-# binaries
-cmd/server/server
+# binaries (кроме собранного сервера, который кладётся в репо, т.к. среда Orbit без Go)
 dist/*.exe
 build/*.exe
-cmd/server/own-server.json
 
 # config with secrets
+cmd/server/own-server.json
 own-server.json
 */own-server.json
 tmp/own-server.json
