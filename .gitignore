@@ -16,3 +16,6 @@ cache.db
 # deploy artifacts
 *.zip
 deploy/
+
+# documentation (not committed to repo)
+docs/
