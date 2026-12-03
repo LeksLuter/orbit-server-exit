@@ -16,7 +16,7 @@ import (
 )
 
 func main() {
-	cfgPath := flag.String("config", "orbit-server", "путь к конфигу")
+	cfgPath := flag.String("config", "orbit-server.json", "путь к конфигу")
 	listen := flag.String("listen", "", "переопределить адрес прослушивания")
 	preferIPv4 := flag.Bool("prefer-ipv4", false, "открывать только IPv4-адреса цели")
 	flag.Parse()
