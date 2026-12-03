@@ -3,10 +3,10 @@ dist/*.exe
 build/*.exe
 
 # config with secrets
-cmd/server/own-server.json
-own-server.json
-*/own-server.json
-tmp/own-server.json
+cmd/server/orbit-server
+orbit-server
+*/orbit-server
+tmp/orbit-server
 
 # local state
 state.json

@@ -8,7 +8,7 @@
 слушающий один TCP-порт. Go в среде развёртывания не нужен.
 
 Запуск (Orbit):
-  cmd/server/server --config own-server.json [--listen 0.0.0.0:8443] [--prefer-ipv4]
+  cmd/server/server --config orbit-server [--listen 0.0.0.0:8443] [--prefer-ipv4]
 
 Клиент подключается по TLS 1.3 с общим ключом (PSK) и открывает
 потоки к публичным адресам. Трафик между вашим устройством и этим
@@ -17,10 +17,10 @@
 Настройки Orbit:
   - ORBIT_RUNTIME: go (предсобранный бинарник, запускается как процесс)
   - BUILD_COMMAND: (пусто — бинарник уже в репо)
-  - RUN_COMMAND: cmd/server/server --config own-server.json
+  - RUN_COMMAND: cmd/server/server --config orbit-server
   - APP_PORT: 8443
 
-Конфиг сервера — own-server.json (НЕ коммитится в репо, передаётся орбиту
+Конфиг сервера — orbit-server (НЕ коммитится в репо, передаётся орбиту
 отдельно как секрет/файл конфигурации):
   - listen: адрес прослушивания, например 0.0.0.0:8443
   - psk: общий ключ (клиент получает его целиком из конфига)
@@ -30,7 +30,7 @@
   - allow_ports / deny_ports: разрешённые/запрещённые порты
 
 Флаги сервера:
-  --config        путь к own-server.json (по умолчанию own-server.json)
+  --config        путь к orbit-server (по умолчанию orbit-server)
   --listen        переопределить адрес прослушивания
   --prefer-ipv4   открывать только IPv4-адреса цели
 
