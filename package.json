@@ -1,0 +1,13 @@
+{
+  "name": "cf-splitgate-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Собственный выход Гатики (TCP-выход с TLS 1.3 и общим ключом) для Flux Orbit",
+  "license": "MIT",
+  "scripts": {
+    "start": "cmd/server/server --config own-server.json"
+  },
+  "engines": {
+    "go": ">=1.24"
+  }
+}

@@ -1,0 +1,19 @@
+# binaries
+cmd/server/server
+dist/*.exe
+build/*.exe
+cmd/server/own-server.json
+
+# config with secrets
+own-server.json
+*/own-server.json
+tmp/own-server.json
+
+# local state
+state.json
+*.log
+cache.db
+
+# deploy artifacts
+*.zip
+deploy/
