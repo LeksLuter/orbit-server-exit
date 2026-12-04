@@ -8,6 +8,8 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"syscall"
 
 	"context"
@@ -15,29 +17,74 @@ import (
 	"splitgate.dev/wincore/ownexit"
 )
 
+func envFirst(names ...string) string {
+	for _, n := range names {
+		if v := strings.TrimSpace(os.Getenv(n)); v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
 func main() {
 	cfgPath := flag.String("config", "orbit-server.json", "путь к конфигу")
 	listen := flag.String("listen", "", "переопределить адрес прослушивания")
 	preferIPv4 := flag.Bool("prefer-ipv4", false, "открывать только IPv4-адреса цели")
 	flag.Parse()
-	preferSet := false
-	flag.Visit(func(f *flag.Flag) {
-		if f.Name == "prefer-ipv4" {
-			preferSet = true
-		}
-	})
 
 	logger := log.New(os.Stderr, "ownserver: ", log.LstdFlags)
 	cfg, err := ownexit.LoadServerConfig(*cfgPath)
 	if err != nil {
 		logger.Fatal(err)
 	}
+	dir := filepath.Dir(*cfgPath)
+	resolve := func(p string) string {
+		if p == "" || filepath.IsAbs(p) {
+			return p
+		}
+		return filepath.Join(dir, p)
+	}
+
+	// Orbit передаёт настройки переменными окружения compose (listen, psk,
+	// cert_file, key_file, prefer_ipv4, max_conns). Файл конфига в релиз не
+	// попадает (он в .gitignore), поэтому окружение главнее файла.
+	// Явные флаги командной строки главнее окружения.
+	if v := envFirst("OWNEXIT_LISTEN", "listen", "LISTEN"); v != "" {
+		cfg.Listen = v
+	}
+	if v := envFirst("OWNEXIT_PSK", "psk", "PSK"); v != "" {
+		cfg.PSK = v
+	}
+	if v := envFirst("OWNEXIT_CERT_FILE", "cert_file", "CERT_FILE"); v != "" {
+		cfg.CertFile = resolve(v)
+	}
+	if v := envFirst("OWNEXIT_KEY_FILE", "key_file", "KEY_FILE"); v != "" {
+		cfg.KeyFile = resolve(v)
+	}
+	if v := envFirst("OWNEXIT_PREFER_IPV4", "prefer_ipv4", "PREFER_IPV4"); v != "" {
+		if b, err := strconv.ParseBool(v); err == nil {
+			cfg.PreferIPv4 = b
+		}
+	}
+	if v := envFirst("OWNEXIT_MAX_CONNS", "max_conns", "MAX_CONNS"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			cfg.MaxConns = n
+		}
+	}
+
 	if *listen != "" {
 		cfg.Listen = *listen
 	}
+	preferSet := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "prefer-ipv4" {
+			preferSet = true
+		}
+	})
 	if preferSet {
 		cfg.PreferIPv4 = *preferIPv4
 	}
+
 	srv, err := ownexit.NewServer(cfg, logger)
 	if err != nil {
 		logger.Fatal(err)
@@ -47,7 +94,7 @@ func main() {
 	fmt.Printf("ownserver: слушаю %s\n", cfg.Listen)
 	fmt.Printf("ownserver: выход только IPv4: %v\n", cfg.PreferIPv4)
 	fmt.Printf("ownserver: fingerprint %s\n", srv.Fingerprint())
-	fmt.Printf("ownserver: PSK лежит в конфиге; в клиент копируется целиком\n")
+	fmt.Printf("ownserver: PSK берётся из окружения или конфига; в клиент копируется целиком\n")
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
