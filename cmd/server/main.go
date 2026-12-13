@@ -71,6 +71,21 @@ func main() {
 			cfg.MaxConns = n
 		}
 	}
+	// Белый список портов цели. Без него выход пускает 80/443 и порты
+	// мессенджеров, а остальное закрыто: открытый на любой порт узел
+	// сканеры считают прокси. Переменная нужна, когда на узле задан свой
+	// набор (файл конфига в релиз Orbit не попадает).
+	if v := envFirst("OWNEXIT_ALLOW_PORTS", "allow_ports", "ALLOW_PORTS"); v != "" {
+		var ports []int
+		for _, part := range strings.Split(v, ",") {
+			p, err := strconv.Atoi(strings.TrimSpace(part))
+			if err != nil || p < 1 || p > 65535 {
+				logger.Fatalf("allow_ports: %q не порт", part)
+			}
+			ports = append(ports, p)
+		}
+		cfg.AllowPorts = ports
+	}
 
 	if *listen != "" {
 		cfg.Listen = *listen
@@ -93,6 +108,11 @@ func main() {
 	fmt.Printf("ownserver: конфиг %s\n", abs)
 	fmt.Printf("ownserver: слушаю %s\n", cfg.Listen)
 	fmt.Printf("ownserver: выход только IPv4: %v\n", cfg.PreferIPv4)
+	if len(cfg.AllowPorts) > 0 {
+		fmt.Printf("ownserver: порты цели: %v\n", cfg.AllowPorts)
+	} else {
+		fmt.Printf("ownserver: порты цели: 80, 443, 5222, 5223, 5228 (по умолчанию)\n")
+	}
 	fmt.Printf("ownserver: fingerprint %s\n", srv.Fingerprint())
 	fmt.Printf("ownserver: PSK берётся из окружения или конфига; в клиент копируется целиком\n")
 
